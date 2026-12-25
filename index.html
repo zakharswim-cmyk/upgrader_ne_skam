@@ -42,6 +42,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
 #sheet{position:fixed;inset:0;display:none;z-index:2;background:#0d0822cc;padding:8px}
 #sheet.open{display:block}#sheet>div{max-width:720px;max-height:88vh;overflow:auto;margin:auto;padding:0 10px 12px;background:var(--bg);border:2px solid var(--gold);border-radius:18px}
 #sheet header{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0}
+#shopBtn{width:100%;font-size:1.15rem;font-weight:800;border:2px solid var(--gold);background:linear-gradient(110deg,#34296a,#6a48c9,#34296a);background-size:200% 100%;animation:shine 3s linear infinite}
+#shopwin{position:fixed;inset:0;display:none;z-index:2;background:#0d0822ee;padding:8px}#shopwin.open{display:block}
+#shopwin>div{max-width:720px;max-height:94vh;overflow:auto;margin:auto;padding:0 12px 14px;background:var(--bg);border:2px solid var(--gold);border-radius:20px}
+#shopwin header{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0}
+#packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.pack{display:flex;flex-direction:column;align-items:center;gap:6px;border-color:hsl(var(--h) 90% 65%);border-radius:18px;background:linear-gradient(165deg,hsl(var(--h) 60% 32%),var(--card) 75%)}
+.pack strong{font-size:3rem;animation:float 1.3s ease-in-out infinite alternate}.pack em{font-style:normal;font-weight:800;color:var(--gold)}.pack small{color:#cfc6ff}
+#reveal .item{animation:flip .6s cubic-bezier(.2,1.5,.4,1) both;background:linear-gradient(160deg,#5a45b8,var(--card))}
+@keyframes flip{from{transform:rotateY(90deg) scale(.4);opacity:0}}@keyframes shine{to{background-position:-200% 0}}
 .item{border-bottom-width:5px;font-size:13px;padding:8px 4px}
 .item span{display:block;font-size:2.2rem}
 .item.on{background:#5a45b8;box-shadow:0 0 0 3px var(--gold)}
@@ -85,9 +94,9 @@ input{width:130px}
 <button id="go">Крутить</button>
 
 <div class="row" id="mult"></div>
-<div class="row"><button id="buy">Купить цель</button><button id="sell">Продать скин</button></div>
+<div class="row"><button id="buy">Купить цель</button><button id="sell">Продать выбранное</button></div>
 <div class="row"><button id="daily"></button></div>
-<p>Наборы по 3 предмета</p><div class="row"><button class="pack" data-p="0">Простой · 🪙 220</button><button class="pack" data-p="1">Хороший · 🪙 380</button><button class="pack" data-p="2">Крутой · 🪙 700</button></div>
+<div class="row"><button id="shopBtn">📦 Наборы скинов</button></div>
 <div class="row"></div>
 
 </main>
@@ -95,25 +104,28 @@ input{width:130px}
 <aside id="drawer"><button id="closeMenu">✕ Закрыть</button><label><input id="snd" type="checkbox" checked> Звук</label><label><input id="fast" type="checkbox"> Быстрый прокрут</label><button id="logBtn">📜 История прокрутов</button>
 <form class="row" id="form">
 <input id="name" placeholder="Свой предмет" required maxlength="30">
-<input id="price" type="number" placeholder="Цена" min="1" max="1000000" required>
+<input id="price" type="number" placeholder="Цена от 120" min="120" max="1000000" required>
 <button>Добавить</button>
 </form>
 <button id="reset">Начать заново</button></aside>
 <div id="log" role="dialog" aria-modal="true"><div><h3>История</h3><div id="hist"></div><button id="closeLog">Закрыть</button></div></div>
-<div id="sheet" role="dialog" aria-modal="true"><div><header><strong id="title"></strong><button id="closeSheet" aria-label="Закрыть">✕</button></header><div class="grid" id="list"></div></div></div>
+<div id="sheet" role="dialog" aria-modal="true"><div><header><strong id="title"></strong><label id="multiL"><input id="multi" type="checkbox"> несколько</label><button id="closeSheet" aria-label="Закрыть">✕</button></header><div class="grid" id="list"></div></div></div>
+<div id="shopwin" role="dialog" aria-modal="true"><div><header><strong>📦 Наборы по 3 предмета</strong><button id="closeShop" aria-label="Закрыть">✕</button></header><div id="reveal" class="grid" aria-live="polite"></div><div id="packs"></div></div></div>
 <div id="pop" role="status"></div>
 <div id="money" role="dialog" aria-modal="true"><div><p>Добавить монеты в ставку</p><input id="bet" type="number" min="0" placeholder="Сколько"><button id="ok">Готово</button></div></div>
 <div id="ask" role="dialog" aria-modal="true"><div><p id="q"></p><div class="row"><button id="yes">Да</button><button id="no">Отмена</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const base=[['Пистолет «Песок»','🔫',10],['АК-47 «Ржавчина»','🔫',50],['АК-47 «Неон»','🔫',120],['Винтовка «Лёд»','🎯',300],['Перчатки «Тигр»','🧤',700],['Нож «Закат»','🔪',1500],['Нож «Рубин»','🗡️',5000],['Дракон','🐉',10000],
-['Дробовик «Мята»','🔫',25],['Граната «Искра»','💣',40],['Шлем «Космос»','🪖',80],['Лук «Сакура»','🏹',90],['Катана «Шторм»','⚔️',220],['Маска «Призрак»','🎭',450],['Топор «Лава»','🪓',900],['Щит «Галактика»','🛡️',2200],['Крылья «Феникс»','🦅',3200],['Корона «Аметист»','👑',7500],['Алмаз «Вечность»','💎',20000]];
+const base=[['АК-47 «Ржавчина»','🔫',120],['Дробовик «Мята»','🔫',130],['Граната «Искра»','💣',150],['Пистолет «Песок»','🔫',160],['Шлем «Космос»','🪖',180],['АК-47 «Неон»','🔫',200],['Лук «Сакура»','🏹',250],['Винтовка «Лёд»','🎯',300],['Катана «Шторм»','⚔️',400],['Маска «Призрак»','🎭',450],['Перчатки «Тигр»','🧤',700],['Топор «Лава»','🪓',900],['Нож «Закат»','🔪',1500],['Щит «Галактика»','🛡️',2200],['Крылья «Феникс»','🦅',3200],['Нож «Рубин»','🗡️',5000],['Корона «Аметист»','👑',7500],['Дракон','🐉',10000],['Алмаз «Вечность»','💎',20000],['Бумеранг «Коралл»','🪃',350],['Револьвер «Золото»','🔫',600],['Кинжал «Туман»','🔪',1000],['Меч «Молния»','⚡',1100],['Молот «Гром»','🔨',1800],['Перчатки «Плазма»','🥊',4000],['Меч «Комета»','☄️',13000],['Скипетр «Вечность»','🔱',30000],['Маска «Император»','👺',45000],['Феникс «Солнце»','🐦‍🔥',65000],['Клинок «Вселенная»','🌌',100000],['Сфера «Бесконечность»','🔮',200000]];
+// цена набора = средняя стоимость трёх предметов, чтобы нельзя было накручивать монеты
+const packs=[['Стартовый',[120,130,150,160,180,200]],['Простой',[120,130,160,200,300]],['Хороший',[200,250,300,450,700]],['Крутой',[400,450,600,700,900,1000,1500]],['Элитный',[900,1100,1500,1800,2200,3200,4000]],['Легенда',[3200,5000,7500,10000,20000]],['Мифический',[10000,13000,20000,30000]],['Божественный',[30000,45000,65000,100000,200000]]]
+.map(([name,pool])=>({name,pool,cost:Math.ceil(pool.reduce((a,b)=>a+b,0)/pool.length*3/10)*10}));
 const make=([name,icon,price])=>({name,icon,price});
-const fresh=()=>({coins:1000,inv:[0,0,1,1,2,3,8,9,10,11,12,13].map(i=>make(base[i])),custom:[]});
+const fresh=()=>({coins:2000,inv:[0,0,1,2,3,4,5,6,7,8].map(i=>make(base[i])),custom:[]});
 let d=fresh(),picked=new Set(),target=null,busy=false,turn=0,tab=1;
-try{const s=JSON.parse(localStorage.getItem('upgrader'));if(s&&s.inv&&s.custom)d={coins:1000,...s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('upgrader2'));if(s&&s.inv&&s.custom)d={coins:2000,...s}}catch(e){}
 
-const save=()=>{try{localStorage.setItem('upgrader',JSON.stringify(d))}catch(e){}};
+const save=()=>{try{localStorage.setItem('upgrader2',JSON.stringify(d))}catch(e){}};
 const shop=()=>[...base.map(make),...d.custom].sort((a,b)=>a.price-b.price);
 const bet=()=>Math.min(d.coins,Math.max(0,Math.floor(+$('bet').value||0)));
 const itemSum=()=>[...picked].reduce((s,i)=>s+i.price,0);
@@ -138,7 +150,7 @@ const say=t=>$('msg').textContent=t;
 function card(it,on,click){
   const b=document.createElement('button'),i=document.createElement('span');
   b.className='item'+(on?' on':'');
-  b.style.borderBottomColor=it.price>=1500?'#ff4d6d':it.price>=300?'#c77dff':'#4dc3ff';
+  b.style.borderBottomColor=it.price>=20000?'#ffcc4d':it.price>=1500?'#ff4d6d':it.price>=300?'#c77dff':'#4dc3ff';
   i.textContent=it.icon;
   b.append(i,it.name,document.createElement('br'),'🪙 '+it.price);
   b.setAttribute('aria-pressed',on);b.disabled=busy;b.onclick=click;
@@ -157,18 +169,23 @@ function render(){
   const got=d.daily===new Date().toDateString(),st2=d.st||{n:0,w:0,best:0};
   $('stats').innerHTML=[['Прокруты',st2.n],['Победы / поражения',st2.w+' / '+(st2.n-st2.w)],['Лучший выигрыш','🪙 '+st2.best]].map(([t,v])=>`<div>${t}<b>${Number.isFinite(v)?v:String(v).replace(/[<>&]/g,'')}</b></div>`).join('');
   $('hist').replaceChildren(...(d.hist||[]).map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
-  $('daily').textContent=got?'🎁 Бонус уже получен, приходи завтра':'🎁 Ежедневный бонус: 200 монет';
-  const one=[...picked][0];
-  slot('s1','СТАВЛЮ',st>0,one?one.icon:st?'🪙':'➕',!st?'Выбери предмет':one?one.name+(bet()?' + монеты':''):'Только монеты',st?'🪙 '+st:'');
+  $('daily').textContent=got?'🎁 Бонус уже получен, приходи завтра':'🎁 Ежедневный бонус: 500 монет';
+  const one=picked.size===1?[...picked][0]:null;
+  slot('s1','СТАВЛЮ',st>0,one?one.icon:picked.size?'🎒':st?'🪙':'➕',!st?'Выбери предмет':one?one.name+(bet()?' + монеты':''):picked.size?`${picked.size} предм.${bet()?' + монеты':''}`:'Только монеты',st?'🪙 '+st:'');
   slot('s2','ПОЛУЧУ',!!target,target?target.icon:'🎯',target?target.name:'Выбери цель',target?'🪙 '+target.price:'');
   $('mid').textContent=target&&st?'x'+(+(target.price/st).toFixed(1)):'➜';
   $('wheel').style.background=`conic-gradient(from ${180-c*1.8}deg,var(--win) ${c}%,var(--line) 0)`;
   $('chance').textContent=(c>0&&c<10?c.toFixed(2):c.toFixed(1))+'%';
   $('title').textContent=tab===1?'Что ставить':'Что получить';
+  $('multiL').style.visibility=tab===1?'visible':'hidden';
+  $('closeSheet').textContent=tab===1&&$('multi').checked?`Поставить (${picked.size})`:'✕';
   const items=tab===1?d.inv:shop();
   $('list').replaceChildren(...items.map(it=>card(it,tab===1?picked.has(it):same(target,it),()=>{
-    if(tab===1)picked=new Set(picked.has(it)?[]:[it]);else target=same(target,it)?null:it;
-    $('sheet').className='';
+    const many=tab===1&&$('multi').checked;
+    if(many)picked.has(it)?picked.delete(it):picked.add(it);
+    else if(tab===1)picked=new Set(picked.has(it)?[]:[it]);
+    else target=same(target,it)?null:it;
+    if(!many)$('sheet').className='';
     render();
   })));
   if(tab===2)[...$('list').children].forEach((b,i)=>{if(items[i].price<=stake())b.disabled=true});
@@ -176,7 +193,7 @@ function render(){
   document.querySelectorAll('button').forEach(b=>{if(!b.classList.contains('item'))b.disabled=busy});
   $('go').disabled=busy||!c;
   $('coinsBtn').textContent=bet()?`🪙 В игре: ${bet()}`:'🪙 Монеты в игре';
-  document.querySelectorAll('.pack').forEach(b=>b.disabled=busy||d.coins<[220,380,700][b.dataset.p]);
+  document.querySelectorAll('.pack').forEach(b=>b.disabled=busy||d.coins<packs[b.dataset.p].cost);
   $('buy').disabled=busy||!target||d.coins<target.price;
   $('sell').disabled=busy||!picked.size;
   if(got)$('daily').disabled=true;
@@ -204,6 +221,7 @@ function popup(win,it,text){
 }
 $('pop').onclick=()=>$('pop').className='';
 const openTab=n=>{tab=n;render();$('sheet').className='open';$('list').animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],300)};
+$('multi').onchange=()=>{if(!$('multi').checked)picked=new Set([...picked].slice(0,1));render()};
 $('closeSheet').onclick=()=>$('sheet').className='';
 $('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').className=''};
 $('s1').onclick=()=>openTab(1);
@@ -243,7 +261,7 @@ function spin(){
   out.streak=win?(out.streak||0)+1:0;
   const extra=win&&out.streak%3===0?100:0;out.coins+=extra;
   out.hist=[`${win?'✅':'❌'} ${prize.name} · 🪙 ${prize.price} · x${x}`,...(out.hist||[])].slice(0,10);
-  try{localStorage.setItem('upgrader',JSON.stringify(out))}catch(e){}
+  try{localStorage.setItem('upgrader2',JSON.stringify(out))}catch(e){}
   busy=true;$('wheel').className='spin';
   document.querySelectorAll('button,input').forEach(e=>e.disabled=true);
   showCoins();say('Крутим…');
@@ -267,20 +285,30 @@ $('buy').onclick=()=>ask(`Точно купить «${target.name}» за 🪙 $
 $('sell').onclick=()=>ask(`Точно продать ${[...picked].map(i=>'«'+i.name+'»').join(', ')} за 🪙 ${itemSum()}?`,()=>{
   const sum=itemSum();d.coins+=sum;d.inv=d.inv.filter(i=>!picked.has(i));done(`Продано за 🪙 ${sum}`);
 });
-const packs=[[220,[1,10,10,11]],[380,[10,11,2,12]],[700,[2,12,3,3]]];
-document.querySelectorAll('.pack').forEach(b=>b.onclick=()=>{
-  const [cost,pool]=packs[b.dataset.p];
-  ask(`Точно купить набор за 🪙 ${cost}?`,()=>{
-    if(d.coins<cost)return;
-    d.coins-=cost;
-    const got=[0,1,2].map(()=>make(base[pool[Math.floor(Math.random()*pool.length)]]));
-    d.inv.push(...got);$('bet').value='';openTab(1);say('Выпало: '+got.map(i=>i.name).join(', '));
+const icons=['🎁','📦','💼','🧰','👑','🐉','🌟','🌌'],hues=[200,160,260,320,45,10,285,50];
+const find=price=>base.find(x=>x[2]===price);
+packs.forEach((pk,n)=>{
+  const b=document.createElement('button');b.className='pack';b.dataset.p=n;b.setAttribute('style','--h:'+hues[n]);
+  const parts=['strong','span','small','small','em'].map(t=>document.createElement(t));
+  [icons[n],pk.name,pk.pool.slice(-4).map(p=>find(p)[1]).join(' '),`от ${pk.pool[0]} до ${pk.pool.at(-1)}`,'🪙 '+pk.cost].forEach((t,i)=>parts[i].textContent=t);
+  b.append(...parts);
+  b.onclick=()=>ask(`Точно купить набор «${pk.name}» за 🪙 ${pk.cost}?`,()=>{
+    if(d.coins<pk.cost)return;
+    d.coins-=pk.cost;
+    const got=[0,1,2].map(()=>make(find(pk.pool[Math.floor(Math.random()*pk.pool.length)])));
+    d.inv.push(...got);picked.clear();$('bet').value='';render();say('Выпало: '+got.map(i=>i.name).join(', '));
+    $('reveal').replaceChildren(...got.map((it,i)=>{const c=card(it,false,null);c.style.animationDelay=i*.5+'s';return c}));
+    got.forEach((it,i)=>sound([500+i*150,900+i*150],i*.5,.1));
+    $('reveal').scrollIntoView?.({block:'nearest'});
   });
+  $('packs').appendChild(b);
 });
+$('shopBtn').onclick=()=>{$('reveal').replaceChildren();$('shopwin').className='open'};
+$('closeShop').onclick=()=>$('shopwin').className='';
 $('daily').onclick=()=>{
   const today=new Date().toDateString();
   if(busy||d.daily===today)return;
-  d.daily=today;d.coins+=200;render();say('Бонус: +200 монет');sound([659,880]);
+  d.daily=today;d.coins+=500;render();say('Бонус: +500 монет');sound([659,880]);
 };
 $('menu').onclick=()=>$('drawer').className='open';
 $('closeMenu').onclick=()=>$('drawer').className='';
@@ -292,7 +320,7 @@ $('reset').onclick=()=>ask('Точно начать заново? Всё про�
 $('form').onsubmit=e=>{
   e.preventDefault();
   const it={name:$('name').value.trim(),icon:'🎁',price:Math.round(+$('price').value)};
-  if(busy||!it.name||it.price<1)return;
+  if(busy||!it.name||it.price<120)return;
   d.custom.push(it);d.inv.push({...it});e.target.reset();tab=1;render();
 };
 render();
